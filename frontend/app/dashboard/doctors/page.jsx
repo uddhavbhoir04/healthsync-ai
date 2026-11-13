@@ -21,10 +21,11 @@ import {
   ChevronRight,
   Sparkles,
   ArrowRight,
-  DollarSign,
+  IndianRupee,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/utils";
 
 export default function DoctorsPage() {
   const [doctors, setDoctors] = useState([]);
@@ -254,7 +255,7 @@ export default function DoctorsPage() {
                         Consultation
                       </span>
                       <span className="font-semibold text-emerald-700">
-                        ${Number(doc.consultationFee).toFixed(2)}
+                        {formatCurrency(doc.consultationFee)}
                       </span>
                     </div>
                   </div>

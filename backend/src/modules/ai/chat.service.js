@@ -6,8 +6,8 @@ const { AiConversation, AiMessage } = require("../../models");
 const gemini = require("./gemini.client");
 const retrieval = require("./retrieval");
 const { executeTool, functionDeclarations } = require("./ai.tools");
-const { CHAT_SYSTEM_INSTRUCTION, buildKnowledgeContext, wrapUntrusted } = require("./ai.prompts");
-const { CHAT_DISCLAIMER, EMERGENCY_NOTICE, detectEmergency, redactIdentifiers } = require("./ai.safety");
+const { CHAT_SYSTEM_INSTRUCTION, getChatSystemInstruction, buildKnowledgeContext, wrapUntrusted } = require("./ai.prompts");
+const { CHAT_DISCLAIMER, CHAT_DISCLAIMERS, EMERGENCY_NOTICE, EMERGENCY_NOTICES, detectEmergency, redactIdentifiers } = require("./ai.safety");
 const { assertWithinLimits, logUsage } = require("./usage.service");
 const { getAiConfig } = require("./ai.config");
 const { AiError } = require("./ai.errors");
@@ -31,16 +31,17 @@ function makeTitle(message) {
 /**
  * Run Gemini with the read-only tool loop.
  */
-async function generateWithTools(userId, contents) {
+async function generateWithTools(userId, contents, language = "en") {
     const usage = { inputTokens: 0, outputTokens: 0 };
     let toolsUsed = [];
     let model;
+    const systemInstruction = getChatSystemInstruction ? getChatSystemInstruction(language) : CHAT_SYSTEM_INSTRUCTION;
 
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
         const allowTools = round < MAX_TOOL_ROUNDS;
         const result = await gemini.generate({
             contents,
-            systemInstruction: CHAT_SYSTEM_INSTRUCTION,
+            systemInstruction,
             tools: allowTools ? [{ functionDeclarations }] : undefined
         });
         model = result.model;
@@ -77,10 +78,11 @@ async function generateWithTools(userId, contents) {
 /**
  * Send a chat message.
  * @param {number} userId authenticated user (never from the client body)
- * @param {{ conversationId?: number|null, message: string }} payload
+ * @param {{ conversationId?: number|null, message: string, language?: "en"|"hi"|"mr" }} payload
  */
-async function sendMessage(userId, { conversationId = null, message }) {
+async function sendMessage(userId, { conversationId = null, message, language = "en" }) {
     const config = getAiConfig();
+    const targetLanguage = ["hi", "mr"].includes(language) ? language : "en";
     const trimmed = String(message || "").trim();
     if (!trimmed) throw new AiError("AI_INPUT_TOO_LONG", "Message cannot be empty");
     if (trimmed.length > config.maxInputChars) {
@@ -120,7 +122,7 @@ async function sendMessage(userId, { conversationId = null, message }) {
 
     let result;
     try {
-        result = await generateWithTools(userId, contents);
+        result = await generateWithTools(userId, contents, targetLanguage);
     } catch (err) {
         await logUsage({ userId, feature: "CHAT", status: "ERROR", errorCode: err.code || "AI_UNAVAILABLE" });
         throw err;
@@ -131,15 +133,28 @@ async function sendMessage(userId, { conversationId = null, message }) {
         await logUsage({ userId, feature: "CHAT", model: result.model, usage: result.usage, status: "ERROR", errorCode: "AI_BAD_RESPONSE" });
         throw new AiError("AI_BAD_RESPONSE");
     }
-    if (isEmergency && !answer.includes(EMERGENCY_NOTICE)) {
-        answer = `**${EMERGENCY_NOTICE}**\n\n${answer}`;
+
+    // Extract interactive clarifying options if present
+    let options = [];
+    const optionsMatch = answer.match(/\[OPTIONS:\s*([^\]]+)\]/i);
+    if (optionsMatch) {
+        options = optionsMatch[1]
+            .split("|")
+            .map((opt) => opt.trim())
+            .filter(Boolean);
+        answer = answer.replace(/\[OPTIONS:\s*[^\]]+\]/i, "").trim();
+    }
+
+    const emergencyNotice = (EMERGENCY_NOTICES && EMERGENCY_NOTICES[targetLanguage]) || EMERGENCY_NOTICE;
+    if (isEmergency && !answer.includes(emergencyNotice)) {
+        answer = `**${emergencyNotice}**\n\n${answer}`;
     }
 
     const conversation = await sequelize.transaction(async (transaction) => {
         const conv = existing || await AiConversation.create({ userId, title: makeTitle(safeMessage) }, { transaction });
         await AiMessage.create({ conversationId: conv.id, role: "USER", content: safeMessage }, { transaction });
         await AiMessage.create(
-            { conversationId: conv.id, role: "ASSISTANT", content: answer, sourcesJson: { sources, retrievalMode } },
+            { conversationId: conv.id, role: "ASSISTANT", content: answer, sourcesJson: { sources, retrievalMode, language: targetLanguage, options } },
             { transaction }
         );
         conv.lastMessageAt = new Date();
@@ -154,12 +169,14 @@ async function sendMessage(userId, { conversationId = null, message }) {
         conversationId: Number(conversation.id),
         title: conversation.title,
         message: answer,
+        options,
         sources,
         retrievalMode,
         retrievalDegraded: degraded,
         toolsUsed: [...new Set(result.toolsUsed)],
         emergency: isEmergency,
-        disclaimer: CHAT_DISCLAIMER
+        language: targetLanguage,
+        disclaimer: (CHAT_DISCLAIMERS && CHAT_DISCLAIMERS[targetLanguage]) || CHAT_DISCLAIMER
     };
 }
 
@@ -190,6 +207,8 @@ async function getConversation(userId, conversationId, { page = 1, limit = 50 } 
             id: m.id,
             role: m.role,
             content: m.content,
+            options: m.sourcesJson?.options || [],
+            language: m.sourcesJson?.language || "en",
             sources: m.sourcesJson?.sources || [],
             retrievalMode: m.sourcesJson?.retrievalMode || null,
             createdAt: m.createdAt

@@ -3,7 +3,8 @@ const { AiKnowledgeDocument } = require("../../models");
 
 const chatSchema = z.object({
     conversationId: z.coerce.number().int().positive().nullable().optional().default(null),
-    message: z.string().trim().min(1, "Message is required").max(20000)
+    message: z.string().trim().min(1, "Message is required").max(20000),
+    language: z.enum(["en", "hi", "mr"]).optional().default("en")
 });
 
 const renameConversationSchema = z.object({

@@ -21,6 +21,7 @@ import {
   TrendingDown,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/utils";
 
 export default function PackagesPage() {
   const [packages, setPackages] = useState([]);
@@ -181,7 +182,7 @@ export default function PackagesPage() {
                     {savings > 0 && (
                       <div className="absolute top-3 right-3 px-2.5 py-1 bg-emerald-600/95 backdrop-blur-xs text-white text-[10px] font-bold rounded-lg shadow-sm flex items-center gap-1">
                         <TrendingDown className="w-3 h-3" />
-                        Save ${savings.toFixed(0)}
+                        Save {formatCurrency(savings)}
                       </div>
                     )}
 
@@ -204,11 +205,11 @@ export default function PackagesPage() {
                   {/* Pricing Overview */}
                   <div className="flex items-baseline gap-2 p-3 rounded-2xl bg-slate-50/80 border border-slate-100 mb-4">
                     <span className="text-lg font-black text-slate-900">
-                      ${offer.toFixed(2)}
+                      {formatCurrency(offer)}
                     </span>
                     {orig > offer && (
                       <span className="text-xs text-slate-400 line-through">
-                        ${orig.toFixed(2)}
+                        {formatCurrency(orig)}
                       </span>
                     )}
                     <span className="text-[10px] text-teal-700 font-semibold ml-auto bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100">

@@ -26,6 +26,7 @@ import {
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/utils";
 
 export default function FindLabTestsPage() {
   const [activeTab, setActiveTab] = useState("tests"); // tests or packages
@@ -181,7 +182,7 @@ export default function FindLabTestsPage() {
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
                 className="w-20 accent-blue-600 cursor-pointer"
               />
-              <span className="font-bold text-slate-900">${maxPrice}</span>
+              <span className="font-bold text-slate-900">{formatCurrency(maxPrice)}</span>
             </div>
           </div>
 
@@ -309,9 +310,9 @@ export default function FindLabTestsPage() {
                 <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
                   <tr>
                     <th className="p-3.5">Biomarker Category</th>
-                    <th className="p-3.5">Essential Baseline ($89)</th>
-                    <th className="p-3.5 bg-blue-50/50 text-blue-900">Executive Vitality ($199)</th>
-                    <th className="p-3.5">Cardiac Shield ($159)</th>
+                    <th className="p-3.5">Essential Baseline (₹89)</th>
+                    <th className="p-3.5 bg-blue-50/50 text-blue-900">Executive Vitality (₹199)</th>
+                    <th className="p-3.5">Cardiac Shield (₹159)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

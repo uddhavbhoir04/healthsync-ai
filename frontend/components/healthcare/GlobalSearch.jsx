@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { searchService } from "@/services/search.service";
+import { formatCurrency } from "@/lib/utils";
 import {
   Search,
   Stethoscope,
@@ -143,7 +144,7 @@ export function GlobalSearch() {
                         </p>
                       </div>
                       <span className="text-[11px] font-bold text-emerald-700 shrink-0 ml-2">
-                        ${Number(doc.consultationFee).toFixed(0)}
+                        {formatCurrency(doc.consultationFee)}
                       </span>
                     </button>
                   ))}
@@ -172,7 +173,7 @@ export function GlobalSearch() {
                         </p>
                       </div>
                       <span className="text-[11px] font-bold text-slate-900 shrink-0 ml-2">
-                        ${Number(t.price).toFixed(0)}
+                        {formatCurrency(t.price)}
                       </span>
                     </button>
                   ))}
@@ -202,11 +203,11 @@ export function GlobalSearch() {
                       </div>
                       <div className="text-right shrink-0 ml-2">
                         <span className="text-[11px] font-bold text-slate-900">
-                          ${Number(pkg.offerPrice).toFixed(0)}
+                          {formatCurrency(pkg.offerPrice)}
                         </span>
                         {pkg.savings > 0 && (
                           <span className="block text-[9px] font-semibold text-emerald-700">
-                            Save ${pkg.savings.toFixed(0)}
+                            Save {formatCurrency(pkg.savings)}
                           </span>
                         )}
                       </div>

@@ -508,7 +508,7 @@ async function adminInitiateRefund(paymentId, { amount, reason }) {
 
     if (refundAmount > maxRefundable) {
         const error = new Error(
-            `Refund amount ($${refundAmount.toFixed(2)}) exceeds maximum remaining refundable balance ($${maxRefundable.toFixed(2)})`
+            `Refund amount (₹${refundAmount.toFixed(2)}) exceeds maximum remaining refundable balance (₹${maxRefundable.toFixed(2)})`
         );
         error.status = 400;
         throw error;

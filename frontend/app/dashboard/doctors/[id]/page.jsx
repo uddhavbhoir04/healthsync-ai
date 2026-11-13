@@ -30,6 +30,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/utils";
 
 function getTodayString() {
   const d = new Date();
@@ -256,7 +257,7 @@ export default function DoctorDetailPage() {
             </span>
 
             <span className="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-              ${Number(doctor.consultationFee).toFixed(2)} Consultation Fee
+              {formatCurrency(doctor.consultationFee)} Consultation Fee
             </span>
           </div>
         </div>
@@ -371,7 +372,7 @@ export default function DoctorDetailPage() {
         isOpen={isBookingModalOpen}
         onClose={() => setIsBookingModalOpen(false)}
         title={`Book Consultation: Dr. ${doctor.doctorName}`}
-        description={`${doctor.specialization} • Fee: $${Number(doctor.consultationFee).toFixed(2)}`}
+        description={`${doctor.specialization} • Fee: ${formatCurrency(doctor.consultationFee)}`}
         maxWidth="max-w-xl"
       >
         <form onSubmit={handleBookSubmit} className="space-y-4 text-xs">
@@ -548,7 +549,7 @@ export default function DoctorDetailPage() {
           <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
             <span className="font-bold text-emerald-950">Consultation Fee</span>
             <span className="text-sm font-bold text-emerald-800">
-              ${Number(doctor.consultationFee).toFixed(2)}
+              {formatCurrency(doctor.consultationFee)}
             </span>
           </div>
 

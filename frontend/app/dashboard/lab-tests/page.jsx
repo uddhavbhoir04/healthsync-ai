@@ -29,6 +29,7 @@ import {
   Building,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/utils";
 
 function getTodayString() {
   const d = new Date();
@@ -363,7 +364,7 @@ export default function LabTestsPage() {
                       Assay Fee
                     </span>
                     <span className="text-base font-bold text-slate-900">
-                      ${Number(test.price).toFixed(2)}
+                      {formatCurrency(test.price)}
                     </span>
                   </div>
 
@@ -484,7 +485,7 @@ export default function LabTestsPage() {
                   Assay Fee
                 </span>
                 <span className="font-bold text-emerald-700 text-sm">
-                  ${Number(selectedTest.price).toFixed(2)}
+                  {formatCurrency(selectedTest.price)}
                 </span>
               </div>
             </div>
@@ -515,7 +516,7 @@ export default function LabTestsPage() {
         isOpen={!!bookingTest}
         onClose={() => setBookingTest(null)}
         title={`Book Test: ${bookingTest?.testName}`}
-        description={`Assay Code: ${bookingTest?.testCode} • Fee: $${Number(bookingTest?.price || 0).toFixed(2)}`}
+        description={`Assay Code: ${bookingTest?.testCode} • Fee: ${formatCurrency(bookingTest?.price || 0)}`}
         maxWidth="max-w-xl"
       >
         {bookingTest && (
@@ -658,7 +659,7 @@ export default function LabTestsPage() {
                 </span>
               </div>
               <span className="text-base font-bold text-emerald-800">
-                ${Number(bookingTest.price).toFixed(2)}
+                {formatCurrency(bookingTest.price)}
               </span>
             </div>
 
