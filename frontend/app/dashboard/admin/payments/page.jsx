@@ -24,7 +24,7 @@ import {
   ShieldCheck,
   User,
   Receipt,
-  IndianRupee,
+  DollarSign,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -433,7 +433,7 @@ export default function AdminPaymentsPage() {
             {refundType === "PARTIAL" && (
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  Partial Refund Amount (₹) *
+                  Partial Refund Amount ($) *
                 </label>
                 <input
                   type="number"
@@ -443,7 +443,7 @@ export default function AdminPaymentsPage() {
                   required
                   value={refundAmount}
                   onChange={(e) => setRefundAmount(e.target.value)}
-                  placeholder={`Enter amount (max: ${formatCurrency(maxRefundable)})`}
+                  placeholder={`Enter amount (max: $${maxRefundable.toFixed(2)})`}
                   className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white font-medium focus:outline-none focus:border-purple-500"
                 />
               </div>

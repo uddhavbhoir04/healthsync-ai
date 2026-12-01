@@ -25,7 +25,6 @@ import {
   Building,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatCurrency } from "@/lib/utils";
 
 function getTodayString() {
   const d = new Date();
@@ -206,7 +205,7 @@ export default function PackageDetailPage() {
 
           {savings > 0 && (
             <div className="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">
-              Save {formatCurrency(savings)}
+              Save ${savings.toFixed(0)}
             </div>
           )}
         </div>
@@ -230,16 +229,16 @@ export default function PackageDetailPage() {
 
           <div className="pt-2 flex flex-wrap items-baseline gap-3">
             <span className="text-2xl font-extrabold text-slate-900">
-              {formatCurrency(offer)}
+              ${offer.toFixed(2)}
             </span>
             {orig > offer && (
               <span className="text-sm text-slate-400 line-through">
-                {formatCurrency(orig)}
+                ${orig.toFixed(2)}
               </span>
             )}
             {savings > 0 && (
               <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
-                {formatCurrency(savings)} Institutional Discount Applied
+                ${savings.toFixed(2)} Institutional Discount Applied
               </span>
             )}
           </div>
@@ -311,7 +310,7 @@ export default function PackageDetailPage() {
             onClick={handleOpenBooking}
             className="shadow-md shadow-blue-600/20 font-semibold"
           >
-            Book Package Now ({formatCurrency(offer)})
+            Book Package Now (${offer.toFixed(2)})
           </Button>
         </div>
       </div>
@@ -321,7 +320,7 @@ export default function PackageDetailPage() {
         isOpen={isBookingModalOpen}
         onClose={() => setIsBookingModalOpen(false)}
         title={`Book Package: ${pkg.packageName}`}
-        description={`Package Code: ${pkg.packageCode} • Total: ${formatCurrency(offer)}`}
+        description={`Package Code: ${pkg.packageCode} • Total: $${offer.toFixed(2)}`}
         maxWidth="max-w-xl"
       >
         <form onSubmit={handleConfirmBooking} className="space-y-4 text-xs">
@@ -464,11 +463,11 @@ export default function PackageDetailPage() {
             </div>
             <div className="text-right">
               <span className="text-base font-bold text-emerald-800 block">
-                {formatCurrency(offer)}
+                ${offer.toFixed(2)}
               </span>
               {orig > offer && (
                 <span className="text-[10px] text-emerald-600">
-                  Saved {formatCurrency(orig - offer)}
+                  Saved ${(orig - offer).toFixed(2)}
                 </span>
               )}
             </div>

@@ -26,7 +26,6 @@ import {
   CreditCard,
 } from "lucide-react";
 import Button from "@/components/common/Button";
-import { formatCurrency } from "@/lib/utils";
 
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
@@ -272,7 +271,7 @@ export default function DashboardOverviewPage() {
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900">{formatCurrency(test.price)}</span>
+                <span className="text-sm font-bold text-slate-900">${test.price}</span>
                 <Button
                   variant="subtle"
                   size="sm"

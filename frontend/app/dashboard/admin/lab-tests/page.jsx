@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { formatCurrency } from "@/lib/utils";
 
 export default function AdminLabTestsPage() {
   const { user } = useAuth();
@@ -293,7 +292,7 @@ export default function AdminLabTestsPage() {
                       )}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-emerald-700">
-                      {formatCurrency(t.price)}
+                      ${Number(t.price).toFixed(2)}
                     </td>
                     <td className="py-3.5 px-4">
                       {t.status ? (
@@ -390,7 +389,7 @@ export default function AdminLabTestsPage() {
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Price (₹) *</label>
+              <label className="font-semibold text-slate-700 block mb-1">Price ($) *</label>
               <input
                 type="number"
                 min="0"

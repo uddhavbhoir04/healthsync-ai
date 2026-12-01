@@ -34,12 +34,10 @@ export function formatTime(dateString) {
 }
 
 export function formatCurrency(amount) {
-  if (amount === undefined || amount === null || isNaN(Number(amount))) return "₹0";
-  const num = Number(amount);
-  return new Intl.NumberFormat("en-IN", {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "INR",
-    maximumFractionDigits: num % 1 === 0 ? 0 : 2,
-  }).format(num);
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
 }
 

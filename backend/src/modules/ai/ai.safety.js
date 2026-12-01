@@ -6,29 +6,17 @@ const CHAT_DISCLAIMER = "This information is educational and is not a medical di
 const REPORT_DISCLAIMER = "This is an AI-generated explanation, not a medical diagnosis. Please review your report with a qualified doctor.";
 const EMERGENCY_NOTICE = "If you or someone else may be experiencing a medical emergency, contact your local emergency services or go to the nearest emergency department immediately.";
 
-const CHAT_DISCLAIMERS = {
-    en: "This information is educational and is not a medical diagnosis. Please consult a qualified healthcare professional for personal medical advice.",
-    hi: "यह जानकारी केवल शैक्षणिक उद्देश्य के लिए है और चिकित्सीय निदान नहीं है। कृपया व्यक्तिगत चिकित्सा सलाह के लिए किसी योग्य डॉक्टर से परामर्श लें।",
-    mr: "ही माहिती केवळ शैक्षणिक हेतूसाठी असून हे वैद्यकीय निदान नाही. कृपया वैयक्तिक वैद्यकीय सल्ल्यासाठी तज्ज्ञ डॉक्टरांशी संपर्क साधा."
-};
-
-const EMERGENCY_NOTICES = {
-    en: "If you or someone else may be experiencing a medical emergency, contact your local emergency services (112 / 108) or go to the nearest emergency department immediately.",
-    hi: "यदि आप या कोई अन्य चिकित्सीय आपातकाल (Medical Emergency) का सामना कर रहे हैं, तो तुरंत आपातकालीन सेवाओं (112 / 108) पर कॉल करें या नजदीकी अस्पताल के आपातकालीन विभाग में जाएं।",
-    mr: "जर तुम्हाला किंवा इतर कोणाला वैद्यकीय आणीबाणीचा (Medical Emergency) त्रास होत असेल, तर त्वरित आपत्कालीन सेवांशी (112 / 108) संपर्क साधा किंवा जवळच्या रुग्णालयात जा."
-};
-
 const EMERGENCY_PATTERNS = [
-    /chest pain|छाती में दर्द|छातीत दुखणे/i,
-    /can'?t breathe|cannot breathe|difficulty breathing|shortness of breath|struggling to breathe|सांस लेने में तकलीफ|दम फूलना|श्वास घेण्यास त्रास/i,
-    /heart attack|stroke|हार्ट अटैक|हार्ट अटॅक|पक्षाघात|स्ट्रोक/i,
-    /face (is )?droop|slurred speech|चेहरा लटकना|तोतली आवाज/i,
-    /unconscious|passed out|unresponsive|fainted|बेहोश|बेशुद्ध/i,
-    /seizure|दौरे|फिट्स|आचके/i,
-    /severe bleeding|bleeding (heavily|a lot)|won'?t stop bleeding|खून बहना|रक्तस्त्राव/i,
-    /suicid|kill (myself|me)|end my life|self[- ]harm|आत्महत्या/i,
-    /overdose|poison(ed|ing)?|जहर|विष/i,
-    /anaphyla|throat (is )?(closing|swelling)|गला घोंटना|गळा सुजणे/i
+    /chest pain/i,
+    /can'?t breathe|cannot breathe|difficulty breathing|shortness of breath|struggling to breathe/i,
+    /heart attack|stroke/i,
+    /face (is )?droop|slurred speech/i,
+    /unconscious|passed out|unresponsive|fainted/i,
+    /seizure/i,
+    /severe bleeding|bleeding (heavily|a lot)|won'?t stop bleeding/i,
+    /suicid|kill (myself|me)|end my life|self[- ]harm/i,
+    /overdose|poison(ed|ing)?/i,
+    /anaphyla|throat (is )?(closing|swelling)/i
 ];
 
 function detectEmergency(text = "") {
@@ -66,10 +54,8 @@ function sanitizeFileName(name = "report") {
 
 module.exports = {
     CHAT_DISCLAIMER,
-    CHAT_DISCLAIMERS,
     REPORT_DISCLAIMER,
     EMERGENCY_NOTICE,
-    EMERGENCY_NOTICES,
     detectEmergency,
     redactIdentifiers,
     sanitizeFileName

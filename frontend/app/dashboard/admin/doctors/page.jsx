@@ -28,7 +28,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { formatCurrency } from "@/lib/utils";
 
 export default function AdminDoctorsPage() {
   const { user } = useAuth();
@@ -317,7 +316,7 @@ export default function AdminDoctorsPage() {
                     <td className="py-3.5 px-4 text-blue-700 font-medium">{doc.specialization}</td>
                     <td className="py-3.5 px-4 text-slate-600">{doc.experienceYears} Years</td>
                     <td className="py-3.5 px-4 font-bold text-emerald-700">
-                      {formatCurrency(doc.consultationFee)}
+                      ${Number(doc.consultationFee).toFixed(2)}
                     </td>
                     <td className="py-3.5 px-4 text-slate-500">{doc.city}</td>
                     <td className="py-3.5 px-4">
@@ -422,7 +421,7 @@ export default function AdminDoctorsPage() {
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Consultation Fee (₹) *</label>
+              <label className="font-semibold text-slate-700 block mb-1">Consultation Fee ($) *</label>
               <input
                 type="number"
                 min="0"

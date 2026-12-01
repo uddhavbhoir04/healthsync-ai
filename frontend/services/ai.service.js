@@ -9,37 +9,13 @@
  */
 import { apiRequest, getAccessToken, refreshAccessToken } from "@/lib/api";
 
-export const SUPPORTED_LANGUAGES = [
-  { code: "en", label: "English", nativeName: "English", speechCode: "en-IN", flag: "🇬🇧" },
-  { code: "hi", label: "Hindi", nativeName: "हिन्दी", speechCode: "hi-IN", flag: "🇮🇳" },
-  { code: "mr", label: "Marathi", nativeName: "मराठी", speechCode: "mr-IN", flag: "🇮🇳" },
+export const SUGGESTED_PROMPTS = [
+  { title: "Explain a CBC test", query: "Explain a CBC test." },
+  { title: "What is HbA1c?", query: "What is HbA1c?" },
+  { title: "Preparing for a blood test", query: "How should I prepare for a blood test?" },
+  { title: "Blood test terminology", query: "Explain common blood test terminology." },
+  { title: "Understand my report", query: "Help me understand my uploaded report." },
 ];
-
-export const LANGUAGE_PROMPTS = {
-  en: [
-    { title: "Explain a CBC test", query: "Explain a CBC test." },
-    { title: "What is HbA1c?", query: "What is HbA1c?" },
-    { title: "Preparing for a blood test", query: "How should I prepare for a blood test?" },
-    { title: "Blood test terminology", query: "Explain common blood test terminology." },
-    { title: "Understand my report", query: "Help me understand my uploaded report." },
-  ],
-  hi: [
-    { title: "सीबीसी (CBC) टेस्ट क्या है?", query: "सीबीसी (CBC) टेस्ट क्या है और यह क्यों किया जाता है?" },
-    { title: "HbA1c टेस्ट क्या होता है?", query: "HbA1c टेस्ट क्या होता है और इसकी सामान्य रेंज क्या है?" },
-    { title: "ब्लड टेस्ट की तैयारी", query: "ब्लड टेस्ट से पहले क्या सावधानियां और तैयारी करनी चाहिए?" },
-    { title: "फास्टिंग ब्लड शुगर", query: "फास्टिंग ब्लड शुगर टेस्ट क्या है और सामान्य मान कितना होना चाहिए?" },
-    { title: "मेडिकल रिपोर्ट समझना", query: "मेरी ब्लड टेस्ट रिपोर्ट समझने में मदद करें।" },
-  ],
-  mr: [
-    { title: "सीबीसी (CBC) चाचणी काय आहे?", query: "सीबीसी (CBC) रक्त चाचणी म्हणजे काय आणि ती कशासाठी केली जाते?" },
-    { title: "HbA1c चाचणी माहिती", query: "HbA1c चाचणी म्हणजे काय आणि तिची सामान्य पातळी किती असावी?" },
-    { title: "रक्त तपासणीची तयारी", query: "रक्त तपासणीसाठी जाण्यापूर्वी कोणती काळजी घ्यावी?" },
-    { title: "रक्तदाब (BP) सामान्य श्रेणी", query: "सामान्य रक्तदाब (Blood Pressure) किती असायला हवा?" },
-    { title: "रिपोर्ट समजून घेणे", query: "माझा लॅब रिपोर्ट समजून घेण्यासाठी मदत करा." },
-  ],
-};
-
-export const SUGGESTED_PROMPTS = LANGUAGE_PROMPTS.en;
 
 export const REPORT_ACCEPT = {
   "application/pdf": [".pdf"],
@@ -110,10 +86,10 @@ function uploadWithProgress(file, onProgress, isRetry = false) {
 
 export const aiService = {
   // ---- Chat ----
-  async sendMessage({ conversationId = null, message, language = "en" }) {
+  async sendMessage({ conversationId = null, message }) {
     const res = await apiRequest("/ai/chat", {
       method: "POST",
-      body: JSON.stringify({ conversationId, message, language }),
+      body: JSON.stringify({ conversationId, message }),
     });
     return res.data;
   },
