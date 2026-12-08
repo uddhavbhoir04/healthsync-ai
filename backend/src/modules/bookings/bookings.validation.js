@@ -8,13 +8,13 @@ const createBookingSchema = z
         items: z
             .array(
                 z.object({
-                    id: z.number({ required_error: "Item ID is required" }).positive(),
-                    quantity: z.number().int().positive().default(1)
+                    id: z.coerce.number({ required_error: "Item ID is required" }).positive(),
+                    quantity: z.coerce.number().int().positive().default(1)
                 })
             )
             .min(1, "At least one item must be booked"),
         collectionType: z.enum(["HOME", "LAB_VISIT"]).default("HOME"),
-        addressId: z.number().positive().optional().nullable(),
+        addressId: z.coerce.number().positive().optional().nullable(),
         preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Preferred date must be in YYYY-MM-DD format"),
         preferredTimeSlot: z.string().min(1, "Preferred time slot is required"),
         notes: z.string().trim().max(1000).optional().nullable()

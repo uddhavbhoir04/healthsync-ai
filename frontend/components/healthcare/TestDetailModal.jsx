@@ -7,6 +7,8 @@ import Button from "@/components/common/Button";
 import { formatCurrency } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { bookingsService } from "@/services/bookings.service";
+import { packagesService } from "@/services/packages.service";
+import { labTestsService } from "@/services/labTests.service";
 import { usersService } from "@/services/users.service";
 import {
   FlaskConical,
@@ -75,11 +77,23 @@ export function TestDetailModal({ test, isOpen, onClose, onBookSuccess }) {
   const testPrice = test.price || test.offerPrice || 49;
   const isPackage = test.isPackage || test.category?.includes("Package");
 
-  // Resolve numeric ID for database (if mock ID like 'LT-101' is passed, map to numeric fallback)
-  const resolveDatabaseId = () => {
-    if (typeof test.id === "number") return test.id;
-    if (typeof test.id === "string" && !isNaN(Number(test.id))) return Number(test.id);
-    return 1; // Fallback to primary catalog item in DB
+  // Resolve numeric ID for database; if mock ID (e.g. 'PKG-01' or 'LT-101') is passed,
+  // look up the first active catalog item from the backend instead of assuming ID 1 exists.
+  const resolveDatabaseId = async () => {
+    if (typeof test.id === "number" && test.id > 0) return test.id;
+    if (typeof test.id === "string" && test.id.trim() !== "" && !isNaN(Number(test.id)) && Number(test.id) > 0) {
+      return Number(test.id);
+    }
+
+    if (isPackage) {
+      const res = await packagesService.getPublicPackages({ limit: 1 });
+      const firstPkg = res?.data?.[0] || res?.packages?.[0];
+      return firstPkg?.id ? Number(firstPkg.id) : null;
+    }
+
+    const res = await labTestsService.getPublicLabTests({ limit: 1 });
+    const firstTest = res?.data?.[0] || res?.tests?.[0];
+    return firstTest?.id ? Number(firstTest.id) : null;
   };
 
   const handleConfirmBooking = async () => {
@@ -101,12 +115,20 @@ export function TestDetailModal({ test, isOpen, onClose, onBookSuccess }) {
 
     try {
       setIsSubmitting(true);
-      const itemId = resolveDatabaseId();
+      const itemId = await resolveDatabaseId();
+      if (!itemId) {
+        toast.error(
+          isPackage
+            ? "No active diagnostic packages are currently available."
+            : "No active lab tests are currently available."
+        );
+        return;
+      }
 
       const payload = {
         bookingType: isPackage ? "PACKAGE" : "LAB_TEST",
         items: [{ id: itemId, quantity: 1 }],
-        collectionType: collectionMethod === "home" ? "HOME" : "CENTER",
+        collectionType: collectionMethod === "home" ? "HOME" : "LAB_VISIT",
         addressId: collectionMethod === "home" ? Number(selectedAddressId) : null,
         preferredDate: selectedDate,
         preferredTimeSlot: selectedTime,

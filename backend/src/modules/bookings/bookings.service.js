@@ -61,27 +61,28 @@ async function createBooking(userId, data) {
     }
 
     // Authoritative pricing: Look up items in the database
-    const itemIds = items.map((i) => i.id);
+    const itemIds = items.map((i) => Number(i.id));
+    const uniqueItemIds = [...new Set(itemIds)];
     let resolvedItems = [];
     let subtotal = 0;
 
     if (bookingType === "LAB_TEST") {
         const dbTests = await LabTest.findAll({
             where: {
-                id: { [Op.in]: itemIds },
+                id: { [Op.in]: uniqueItemIds },
                 status: true
             }
         });
 
-        if (dbTests.length !== itemIds.length) {
+        if (dbTests.length !== uniqueItemIds.length) {
             const error = new Error("One or more selected lab tests are invalid or no longer available");
             error.status = 400;
             throw error;
         }
 
-        const testMap = new Map(dbTests.map((t) => [t.id, t]));
+        const testMap = new Map(dbTests.map((t) => [Number(t.id), t]));
         resolvedItems = items.map((reqItem) => {
-            const test = testMap.get(reqItem.id);
+            const test = testMap.get(Number(reqItem.id));
             const qty = reqItem.quantity || 1;
             const price = parseFloat(test.price);
             const total = price * qty;
@@ -99,20 +100,20 @@ async function createBooking(userId, data) {
     } else if (bookingType === "PACKAGE") {
         const dbPackages = await DiagnosticPackage.findAll({
             where: {
-                id: { [Op.in]: itemIds },
+                id: { [Op.in]: uniqueItemIds },
                 status: true
             }
         });
 
-        if (dbPackages.length !== itemIds.length) {
+        if (dbPackages.length !== uniqueItemIds.length) {
             const error = new Error("One or more selected packages are invalid or no longer available");
             error.status = 400;
             throw error;
         }
 
-        const pkgMap = new Map(dbPackages.map((p) => [p.id, p]));
+        const pkgMap = new Map(dbPackages.map((p) => [Number(p.id), p]));
         resolvedItems = items.map((reqItem) => {
-            const pkg = pkgMap.get(reqItem.id);
+            const pkg = pkgMap.get(Number(reqItem.id));
             const qty = reqItem.quantity || 1;
             const price = parseFloat(pkg.offerPrice || pkg.originalPrice || pkg.price || 0);
             const total = price * qty;

@@ -14,7 +14,7 @@ import {
   LAB_CATEGORIES,
   LAB_PROVIDERS,
 } from "@/services/tests.service";
-import { bookingsService } from "@/services/bookings.service";
+import { packagesService } from "@/services/packages.service";
 import {
   LayoutGrid,
   List,
@@ -56,14 +56,39 @@ export default function FindLabTestsPage() {
         sort: sortBy,
         maxPrice,
       }),
-      testsService.getPackages(),
+      packagesService.getPublicPackages({ limit: 9 }).catch(() => null),
     ])
-      .then(([testsData, packagesData]) => {
-        if (isMounted) {
-          setTests(testsData);
-          setPackages(packagesData);
-          setIsLoading(false);
+      .then(async ([testsData, packagesRes]) => {
+        if (!isMounted) return;
+        setTests(testsData);
+        const livePackages = packagesRes?.data || packagesRes?.packages || [];
+        if (livePackages.length > 0) {
+          setPackages(
+            livePackages.map((p, idx) => ({
+              id: p.id,
+              name: p.packageName,
+              badge: idx === 1 ? "Most Popular" : "Diagnostic Bundle",
+              price: parseFloat(p.offerPrice || p.originalPrice || 0),
+              originalPrice: parseFloat(p.originalPrice || p.offerPrice || 0),
+              parametersCount: p.tests?.length ? p.tests.length * 10 : 40,
+              idealFor: p.description || "Comprehensive preventive health screening.",
+              features:
+                p.tests?.length > 0
+                  ? p.tests.map((t) => t.testName)
+                  : [
+                      "Certified Laboratory Analysis",
+                      "Home Phlebotomist Visit Option",
+                      "Same-Day Digital Report",
+                    ],
+              recommended: idx === 1,
+              isPackage: true,
+            }))
+          );
+        } else {
+          const fallbackPackages = await testsService.getPackages();
+          if (isMounted) setPackages(fallbackPackages);
         }
+        setIsLoading(false);
       })
       .catch(() => {
         if (isMounted) setIsLoading(false);
@@ -79,8 +104,8 @@ export default function FindLabTestsPage() {
     setIsModalOpen(true);
   };
 
-  const handleBookingConfirmed = async (bookingData) => {
-    await bookingsService.createBooking(bookingData);
+  const handleBookingConfirmed = () => {
+    // Booking is already created by TestDetailModal; callback kept for post-booking hooks.
   };
 
   return (
@@ -281,10 +306,12 @@ export default function FindLabTestsPage() {
                 pkg={pkg}
                 onBookNow={(selected) => {
                   setSelectedTest({
+                    id: selected.id,
                     name: selected.name,
                     price: selected.price,
                     originalPrice: selected.originalPrice,
                     category: "Comprehensive Package",
+                    isPackage: true,
                     provider: "HealthSync Central Labs",
                     description: selected.idealFor,
                     fastingRequired: "12 hours fasting required",
